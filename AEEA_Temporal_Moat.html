@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEEA Temporal Moat Architecture — Founder Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafaf7;--bg2:#f0f0ea;--bg3:#e4e4da;--bg4:#d4d4c8;
+  --ink:#141410;--ink2:#2c2c24;--ink3:#646458;--ink4:#a4a498;
+  --acc:#2d4a8a;--acc2:#1e3260;--acc-lt:#eaeff8;--acc-dim:rgba(45,74,138,0.1);
+  --fire:#d44800;--fire-lt:#faeee8;--fire-dim:rgba(212,72,0,0.1);
+  --moat:#1a6644;--moat-lt:#e8f5ee;--moat-dim:rgba(26,102,68,0.1);
+  --line:rgba(20,20,16,0.1);--line2:rgba(20,20,16,0.05);
+  --r:2px;--r2:7px;--r3:12px;--tr:all 0.17s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Space Grotesk',sans-serif;font-size:14px;color:var(--ink);background:var(--bg);min-height:100vh;line-height:1.65}
+
+#gate{position:fixed;inset:0;background:var(--ink);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1.5rem}
+.gate-box{background:var(--bg);border-radius:var(--r3);padding:2.75rem;max-width:520px;width:100%;position:relative}
+.gate-bar{position:absolute;top:0;left:0;right:0;height:4px;border-radius:var(--r3) var(--r3) 0 0;background:linear-gradient(90deg,var(--fire),var(--acc),var(--moat))}
+.gate-ey{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--fire);margin-bottom:.75rem;margin-top:.25rem}
+.gate-h{font-family:'Lora',serif;font-size:30px;font-weight:700;color:var(--ink);line-height:1.1;margin-bottom:.5rem;letter-spacing:-.015em}
+.gate-h em{color:var(--fire);font-style:italic}
+.gate-sub{font-family:'Lora',serif;font-size:14px;color:var(--ink3);line-height:1.65;margin-bottom:1.5rem}
+.steps{background:var(--bg2);border-left:4px solid var(--fire);padding:1rem 1.25rem;margin-bottom:1.5rem;border-radius:0 var(--r2) var(--r2) 0}
+.step{display:flex;gap:10px;font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:.55rem}
+.step:last-child{margin-bottom:0}
+.snum{width:20px;height:20px;background:var(--fire);color:#fff;font-size:9px;font-weight:700;font-family:'Space Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;border-radius:2px}
+.step a{color:var(--acc);text-decoration:none;font-weight:600}
+.key-wr{position:relative;margin-bottom:1rem}
+.key-wr input{width:100%;padding:11px 44px 11px 14px;background:var(--bg2);border:1.5px solid var(--line);border-radius:var(--r2);font-family:'Space Mono',monospace;font-size:12px;color:var(--ink);transition:var(--tr)}
+.key-wr input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-dim)}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--ink3);font-size:15px}
+.act-btn{width:100%;padding:13px;background:var(--acc);color:#fff;border:none;border-radius:var(--r2);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:var(--tr)}
+.act-btn:hover{background:var(--acc2)}
+.act-btn:disabled{opacity:.4;cursor:not-allowed}
+.gate-err{display:none;font-size:12px;color:var(--fire);background:var(--fire-lt);border-radius:var(--r);padding:.5rem .75rem;margin-top:.5rem}
+.gate-val{display:none;font-size:11px;color:var(--ink3);text-align:center;margin-top:.75rem;font-family:'Space Mono',monospace;letter-spacing:.06em}
+.gate-note{font-size:11px;color:var(--ink4);text-align:center;margin-top:1rem;line-height:1.6;font-family:'Lora',serif}
+.gate-note a{color:var(--ink3);text-decoration:none}
+
+.hdr{position:sticky;top:0;z-index:90;background:var(--ink);padding:0 2rem}
+.hdr-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:56px;gap:1rem}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--fire)}
+.brand-sep{width:1px;height:18px;background:rgba(255,255,255,0.15)}
+.brand-name{font-family:'Lora',serif;font-size:16px;font-weight:700;color:#fff;letter-spacing:-.01em}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.key-pill{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--fire);background:rgba(212,72,0,0.15);border:1px solid rgba(212,72,0,0.3);padding:3px 10px;border-radius:20px;cursor:pointer;transition:var(--tr)}
+.key-pill:hover{background:rgba(212,72,0,0.25)}
+.live-ind{display:flex;align-items:center;gap:5px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.35)}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--moat-lt);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.layout{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 56px)}
+.sidebar{border-right:1px solid var(--line);padding:1.75rem 0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;background:var(--bg)}
+.sb-lbl{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink4);padding:0 1.25rem;margin-bottom:.5rem}
+.sb-btn{display:flex;align-items:center;gap:8px;padding:9px 1.25rem;cursor:pointer;transition:var(--tr);font-size:12px;font-weight:500;color:var(--ink3);border:none;background:none;width:100%;text-align:left;border-left:4px solid transparent}
+.sb-btn:hover{color:var(--ink);background:var(--bg2)}
+.sb-btn.on{color:var(--acc);border-left-color:var(--acc);background:var(--acc-lt);font-weight:600}
+.sb-sec{margin-bottom:1.75rem}
+.sb-stats{margin:0 1.25rem;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--bg2)}
+.sb-stat{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line2)}
+.sb-stat:last-child{border-bottom:none}
+.sb-sl{color:var(--ink3);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.04em}
+.sb-sv{color:var(--ink);font-family:'Space Mono',monospace;font-weight:700}
+.sb-links{padding:0 1.25rem;display:flex;flex-direction:column;gap:4px}
+.sb-lnk{font-family:'Space Mono',monospace;font-size:10px;color:var(--ink3);text-decoration:none;letter-spacing:.04em;transition:var(--tr)}
+.sb-lnk:hover{color:var(--acc)}
+
+.main{padding:2.25rem;background:var(--bg)}
+.view{display:none}.view.on{display:block}
+.pg-ey{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--fire);margin-bottom:.6rem}
+.pg-h1{font-family:'Lora',serif;font-size:30px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.2;margin-bottom:.5rem}
+.pg-sub{font-family:'Lora',serif;font-size:14px;color:var(--ink3);line-height:1.65;margin-bottom:2rem;max-width:580px}
+
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r3);padding:1.5rem;margin-bottom:1rem}
+.card-acc{border-top:4px solid var(--acc)}
+.card-fire{border-top:4px solid var(--fire)}
+.card-moat{border-top:4px solid var(--moat)}
+.card-ttl{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:1rem}
+
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;margin-bottom:1rem}
+.f{display:flex;flex-direction:column;gap:5px}
+.f.full{grid-column:1/-1}
+label{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+input[type=text],input[type=number],select,textarea{padding:9px 12px;background:var(--bg2);border:1.5px solid var(--line);border-radius:var(--r);font-size:13px;font-family:'Space Grotesk',sans-serif;color:var(--ink);width:100%;transition:var(--tr)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-dim)}
+textarea{resize:vertical;min-height:72px;line-height:1.55}
+select option{background:var(--bg2)}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--r2);font-size:12px;font-weight:600;font-family:'Space Grotesk',sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:var(--tr);border:1.5px solid transparent}
+.btn-acc{background:var(--acc);color:#fff}
+.btn-acc:hover{background:var(--acc2)}
+.btn-moat{background:var(--moat);color:#fff}
+.btn-moat:hover{background:#124d32}
+.btn-out{background:transparent;color:var(--ink2);border-color:var(--line)}
+.btn-out:hover{border-color:var(--ink3);background:var(--bg2)}
+.btn-sm{padding:5px 10px;font-size:10px}
+.btn-grp{display:flex;gap:8px;flex-wrap:wrap;margin-top:.75rem}
+
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:2px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-family:'Space Mono',monospace}
+.b-fire{background:var(--fire-lt);color:var(--fire)}
+.b-amber{background:#fef3dc;color:#7a5200}
+.b-moat{background:var(--moat-lt);color:var(--moat)}
+.b-acc{background:var(--acc-lt);color:var(--acc)}
+.b-grey{background:var(--bg3);color:var(--ink3)}
+
+.moat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:.75rem 0}
+.moat-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r2);padding:1.25rem;text-align:center;position:relative;cursor:pointer;transition:var(--tr)}
+.moat-card:hover{border-color:var(--acc);background:var(--acc-lt)}
+.moat-card.selected{border-color:var(--moat);background:var(--moat-lt);border-width:2px}
+.moat-icon{font-size:28px;margin-bottom:.5rem}
+.moat-name{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:.25rem}
+.moat-desc{font-family:'Lora',serif;font-size:11px;color:var(--ink3);line-height:1.45}
+.moat-score{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;margin-top:.5rem}
+
+.mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin-bottom:1.25rem}
+.met{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r2);padding:1.1rem;text-align:center}
+.met-n{font-family:'Lora',serif;font-size:30px;font-weight:700;color:var(--acc);line-height:1}
+.met-l{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-top:5px}
+
+.out{background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--moat);border-radius:0 var(--r2) var(--r2) 0;padding:1.25rem 1.5rem;margin-top:1rem;font-family:'Lora',serif;font-size:14px;line-height:1.85;color:var(--ink);white-space:pre-wrap;min-height:60px}
+.out-acts{display:flex;gap:8px;margin-top:.75rem}
+
+.load{display:none;align-items:center;gap:10px;padding:1rem 0;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--ink3)}
+.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.vuln-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:.75rem 0}
+.vuln-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r2);padding:1rem}
+.vuln-name{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:.35rem}
+.vuln-time{font-family:'Lora',serif;font-size:20px;font-weight:700;line-height:1;margin-bottom:.25rem}
+.vuln-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:.5rem}
+.vuln-fill{height:4px;border-radius:2px}
+
+.div{height:1px;background:var(--line);margin:1.25rem 0}
+.empty{padding:2rem;text-align:center;color:var(--ink4);font-family:'Lora',serif;font-style:italic;font-size:14px}
+.rm{width:22px;height:22px;border-radius:2px;border:1.5px solid var(--line);background:none;cursor:pointer;color:var(--ink3);font-size:13px;display:flex;align-items:center;justify-content:center;transition:var(--tr)}
+.rm:hover{border-color:var(--fire);color:var(--fire);background:var(--fire-lt)}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--acc);color:#fff;padding:9px 18px;border-radius:var(--r2);font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;opacity:0;transform:translateY(8px);transition:all .22s ease;pointer-events:none;z-index:9999}
+.toast.show{opacity:1;transform:translateY(0)}
+footer{border-top:3px solid var(--ink);padding:1.25rem 2rem;text-align:center;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--ink4);background:var(--bg2)}
+footer a{color:var(--ink3);text-decoration:none}
+footer a:hover{color:var(--acc)}
+@media(max-width:680px){.layout{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}.main{padding:1.25rem}.moat-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gate-box">
+    <div class="gate-bar"></div>
+    <div class="gate-ey">AEEA · Temporal Moat Architecture · Mohammad Bukkar</div>
+    <h1 class="gate-h">If your code is a commodity<br>and your UI is an API —<br><em>what are you actually selling?</em></h1>
+    <p class="gate-sub">The AEEA Temporal Moat Architecture maps your replication vulnerability, identifies your deepest moat source, and builds the architecture that makes your business structurally irreplaceable before the clone arrives.</p>
+    <div class="steps">
+      <div class="step"><div class="snum">1</div><div>Go to <a href="https://console.anthropic.com/account/keys" target="_blank">console.anthropic.com/account/keys</a> — free account, free credits, no card required.</div></div>
+      <div class="step"><div class="snum">2</div><div>Click <strong>Create Key</strong>, copy it — starts with <span style="font-family:'Space Mono',monospace;font-size:11px;background:var(--bg3);padding:1px 5px;border-radius:2px">sk-ant-</span></div></div>
+      <div class="step"><div class="snum">3</div><div>Paste below. Key lives in your browser only — cleared on tab close.</div></div>
+    </div>
+    <div class="key-wr">
+      <input type="password" id="gkey" placeholder="sk-ant-api03-..." autocomplete="off" spellcheck="false">
+      <button class="eye-btn" onclick="toggleEye()">👁</button>
+    </div>
+    <button class="act-btn" id="gbtn" onclick="activate()">Activate Temporal Moat Architecture</button>
+    <div class="gate-err" id="gerr"></div>
+    <div class="gate-val" id="gval"><span style="display:inline-block;width:10px;height:10px;border:1.5px solid var(--ink3);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle"></span>Validating...</div>
+    <div class="gate-note">Key stored in sessionStorage only — cleared on tab close. · <a href="https://www.bukkar.com" target="_blank">bukkar.com</a></div>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="brand">
+      <span class="brand-mark">AEEA</span>
+      <div class="brand-sep"></div>
+      <span class="brand-name">Temporal Moat Architecture</span>
+    </div>
+    <div class="hdr-r">
+      <button class="key-pill" onclick="changeKey()">API KEY ✓</button>
+      <div class="live-ind"><span class="live-dot"></span>LIVE</div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="sb-sec">
+      <div class="sb-lbl" style="margin-bottom:.75rem">Modules</div>
+      <button class="sb-btn on" onclick="sv('setup',this)">▸ Setup</button>
+      <button class="sb-btn" onclick="sv('vulnerability',this)">▸ Replication Audit</button>
+      <button class="sb-btn" onclick="sv('moat',this)">▸ Moat Identifier</button>
+      <button class="sb-btn" onclick="sv('architecture',this)">▸ Moat Architecture</button>
+      <button class="sb-btn" onclick="sv('brief',this)">▸ Temporal Moat Brief</button>
+    </div>
+    <div class="sb-sec">
+      <div class="sb-lbl">Status</div>
+      <div class="sb-stats">
+        <div class="sb-stat"><span class="sb-sl">Elements audited</span><span class="sb-sv" id="s-el">0</span></div>
+        <div class="sb-stat"><span class="sb-sl">Primary moat</span><span class="sb-sv" id="s-moat" style="color:var(--moat)">—</span></div>
+        <div class="sb-stat"><span class="sb-sl">Moat score</span><span class="sb-sv" id="s-score">—</span></div>
+        <div class="sb-stat"><span class="sb-sl">Briefs run</span><span class="sb-sv" id="s-br">0</span></div>
+      </div>
+    </div>
+    <div class="sb-sec">
+      <div class="sb-lbl" style="margin-bottom:.6rem">Framework</div>
+      <div class="sb-links">
+        <span style="font-size:11px;color:var(--ink2);font-weight:600;margin-bottom:4px">Mohammad Bukkar</span>
+        <span style="font-family:'Lora',serif;font-size:12px;color:var(--ink3);line-height:1.5;margin-bottom:8px">Economic Systems Architect</span>
+        <a href="https://www.bukkar.com" target="_blank" class="sb-lnk">bukkar.com</a>
+        <a href="https://www.ventureosai.com" target="_blank" class="sb-lnk">ventureosai.com</a>
+        <a href="https://www.sceamdo.com" target="_blank" class="sb-lnk">sceamdo.com</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- SETUP -->
+    <div id="v-setup" class="view on">
+      <div class="pg-ey">AEEA Temporal Moat Architecture — Configuration</div>
+      <h1 class="pg-h1">Founder profile</h1>
+      <p class="pg-sub">Configure your startup. Every module uses this to assess your replication vulnerability honestly — and identify which of the three Temporal Moat sources gives your business a structurally irreplaceable position.</p>
+      <div class="card card-fire">
+        <div class="card-ttl">Founder & startup profile</div>
+        <div class="fg">
+          <div class="f"><label>Founder name</label><input type="text" id="founder" placeholder="e.g. Sarah Chen"></div>
+          <div class="f"><label>Company name</label><input type="text" id="co" placeholder="e.g. Arvo Systems"></div>
+          <div class="f"><label>What your product does</label><input type="text" id="product" placeholder="e.g. AI-powered contract review for mid-market legal teams"></div>
+          <div class="f"><label>Stage</label>
+            <select id="stage"><option>Pre-revenue — building</option><option>Early revenue — £0-500k ARR</option><option selected>Growth — £500k-5m ARR</option><option>Scale — £5m+ ARR</option></select>
+          </div>
+          <div class="f"><label>Primary customer type</label><input type="text" id="customer" placeholder="e.g. In-house legal teams at £50-500m revenue companies"></div>
+          <div class="f"><label>Average contract value</label><input type="text" id="acv" placeholder="e.g. £24,000/year"></div>
+          <div class="f"><label>Net revenue retention (%)</label><input type="number" id="nrr" min="0" max="200" placeholder="e.g. 118"></div>
+          <div class="f"><label>How long since you found product-market fit</label>
+            <select id="pmf"><option>Still finding it</option><option selected>Under 12 months</option><option>12-24 months</option><option>2-3 years</option><option>3+ years</option></select>
+          </div>
+          <div class="f full"><label>What keeps you awake about competitive replication right now</label>
+            <textarea id="concern" placeholder="e.g. We have 140 customers and strong retention. But our core product — AI contract review — is technically replicable by any team with access to GPT-5 and 3 months of engineering time. I do not know what we are actually selling that cannot be cloned. Our customers renew, but I am not sure why — and not knowing why means I cannot protect it."></textarea>
+          </div>
+        </div>
+        <div class="btn-grp"><button class="btn btn-acc" onclick="saveSetup()">Save profile</button></div>
+        <div id="ok" style="display:none;font-size:12px;color:var(--moat);margin-top:.5rem;font-family:'Space Mono',monospace;letter-spacing:.04em">PROFILE SAVED — ALL MODULES LIVE</div>
+      </div>
+      <div class="card">
+        <div class="card-ttl">Moat status</div>
+        <div class="mets">
+          <div class="met"><div class="met-n" id="m-el">0</div><div class="met-l">Elements audited</div></div>
+          <div class="met"><div class="met-n" id="m-moat" style="color:var(--moat)">—</div><div class="met-l">Primary moat</div></div>
+          <div class="met"><div class="met-n" id="m-score">—</div><div class="met-l">Moat score</div></div>
+          <div class="met"><div class="met-n" id="m-br">0</div><div class="met-l">Briefs</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPLICATION VULNERABILITY AUDIT -->
+    <div id="v-vulnerability" class="view">
+      <div class="pg-ey">AEEA TMA — Replication Vulnerability Audit</div>
+      <h1 class="pg-h1">Replication vulnerability audit</h1>
+      <p class="pg-sub">Map every core element of your product and business model. For each one — answer honestly: how long would it take a well-resourced competitor with current frontier AI tools to replicate this to within 80% of its current performance? This is the map most founders avoid building.</p>
+      <div class="card card-fire">
+        <div class="card-ttl">Add a business element</div>
+        <div class="fg">
+          <div class="f full"><label>Business element</label><input type="text" id="el-name" placeholder="e.g. Core AI contract review engine — the model, prompts, and post-processing pipeline"></div>
+          <div class="f"><label>Replication timeline (honest)</label>
+            <select id="el-time"><option value="weeks">Weeks — trivially replicable with AI tools</option><option value="months3" selected>3-6 months — replicable with focused effort</option><option value="months12">6-18 months — significant effort required</option><option value="years">2+ years — genuine structural barriers</option><option value="structural">Structural — cannot be replicated regardless of effort</option></select>
+          </div>
+          <div class="f"><label>What makes it hard to replicate (if anything)</label>
+            <select id="el-barrier"><option value="none">Nothing — it is straightforwardly replicable</option><option value="data">Proprietary data accumulated over time</option><option value="integration">Deep integration into customer systems</option><option value="trust">Trust and relationship built over time</option><option value="regulatory">Regulatory approval or certification</option><option value="physical">Physical infrastructure or hardware</option><option value="network">Network effects — value grows with users</option></select>
+          </div>
+          <div class="f"><label>Revenue contribution</label>
+            <select id="el-revenue"><option value="core">Core — primary revenue driver</option><option value="significant" selected>Significant — major contributor</option><option value="supporting">Supporting — enables other revenue</option><option value="marginal">Marginal — small contribution</option></select>
+          </div>
+          <div class="f full"><label>What a clone would look like in 12 months and why customers might switch to it</label><input type="text" id="el-clone" placeholder="e.g. A team with GPT-5 builds a contract review product at half the price. Feature parity in 6 months. Customers switch if price is the primary buying criterion."></div>
+        </div>
+        <div class="btn-grp"><button class="btn btn-acc" onclick="addElement()">Add element</button></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+          <div class="card-ttl" style="margin:0">Replication vulnerability map</div>
+          <button class="btn btn-out btn-sm" onclick="analyseVulnerability()">AI vulnerability analysis</button>
+        </div>
+        <div id="vuln-grid"><div class="empty">No elements audited. The replication map most founders avoid is the one that tells you what you are actually selling.</div></div>
+        <div class="load" id="vul-load"><div class="spin"></div>MAPPING REPLICATION VULNERABILITY...</div>
+        <div id="vul-out" style="display:none;margin-top:1rem">
+          <div class="div"></div>
+          <div class="card-ttl">Replication vulnerability analysis</div>
+          <div class="out" id="vul-txt"></div>
+          <div class="out-acts"><button class="btn btn-out btn-sm" onclick="cp('vul-txt')">Copy analysis</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOAT IDENTIFIER -->
+    <div id="v-moat" class="view">
+      <div class="pg-ey">AEEA TMA — Temporal Moat Identifier</div>
+      <h1 class="pg-h1">Moat identifier</h1>
+      <p class="pg-sub">Assess your business against the three sources of Temporal Moat. The identifier scores each source based on what your business has built — and produces the Moat Priority that your next twelve months of investment decisions should be oriented around.</p>
+      <div class="card card-moat">
+        <div class="card-ttl">Assess each moat source</div>
+        <div class="moat-grid">
+          <div class="moat-card" id="mc-trust" onclick="selectMoat('trust')">
+            <div class="moat-icon">🤝</div>
+            <div class="moat-name">Trust Moat</div>
+            <div class="moat-desc">Accumulated kept promises. Customer confidence built through sustained reliability that cannot be fast-tracked.</div>
+            <div class="moat-score" id="ms-trust" style="color:var(--ink4)">—</div>
+          </div>
+          <div class="moat-card" id="mc-liability" onclick="selectMoat('liability')">
+            <div class="moat-icon">⚖️</div>
+            <div class="moat-name">Liability Moat</div>
+            <div class="moat-desc">Formal accountability for outcomes. The willingness to be legally responsible in a way competitors avoid.</div>
+            <div class="moat-score" id="ms-liability" style="color:var(--ink4)">—</div>
+          </div>
+          <div class="moat-card" id="mc-hardware" onclick="selectMoat('hardware')">
+            <div class="moat-icon">🔩</div>
+            <div class="moat-name">Hardware Integration Moat</div>
+            <div class="moat-desc">Physical integration into customer infrastructure. Switching costs that software alone cannot create.</div>
+            <div class="moat-score" id="ms-hardware" style="color:var(--ink4)">—</div>
+          </div>
+        </div>
+        <div class="fg" style="margin-top:1.25rem">
+          <div class="f"><label>Customer avg. relationship length (years)</label><input type="number" id="mi-tenure" min="0" placeholder="e.g. 2.8"></div>
+          <div class="f"><label>NRR — net revenue retention (%)</label><input type="number" id="mi-nrr" min="0" placeholder="e.g. 118"></div>
+          <div class="f"><label>Do you offer outcome guarantees?</label>
+            <select id="mi-guarantee"><option value="none">No — standard commercial terms</option><option value="partial">Partial — some SLA commitments</option><option value="strong">Strong — outcome-linked contracts</option><option value="full">Full — financial penalties for failure</option></select>
+          </div>
+          <div class="f"><label>Physical / hardware integration depth</label>
+            <select id="mi-physical"><option value="none">None — pure software</option><option value="light">Light — API integrations only</option><option value="medium">Medium — embedded in core systems</option><option value="deep">Deep — hardware or physical presence</option></select>
+          </div>
+          <div class="f full"><label>Why do your customers actually renew — the real reason, not the marketing reason</label><textarea id="mi-why" placeholder="e.g. Our longest-standing customers have told us they renew because they trust our team specifically — not the product. The product has had significant bugs. They stayed because when things went wrong, we fixed them without being asked and without charging. That trust took 3 years to build. A clone cannot buy it."></textarea></div>
+        </div>
+        <div class="btn-grp"><button class="btn btn-moat" onclick="identifyMoat()">Identify primary moat</button></div>
+      </div>
+      <div class="load" id="mi-load"><div class="spin"></div>IDENTIFYING TEMPORAL MOAT SOURCES...</div>
+      <div id="mi-out" style="display:none">
+        <div class="card">
+          <div class="card-ttl">Temporal moat identification</div>
+          <div class="out" id="mi-txt"></div>
+          <div class="out-acts"><button class="btn btn-out btn-sm" onclick="cp('mi-txt')">Copy identification</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOAT ARCHITECTURE -->
+    <div id="v-architecture" class="view">
+      <div class="pg-ey">AEEA TMA — Moat Investment Architecture</div>
+      <h1 class="pg-h1">Moat investment architecture</h1>
+      <p class="pg-sub">Build the specific product, commercial, and operational investments that compound your primary Temporal Moat over time — and the Just-in-Time Competition Monitor that tells you when the clone is coming before it arrives.</p>
+      <div class="card card-acc">
+        <div class="card-ttl">Architecture inputs</div>
+        <div class="fg">
+          <div class="f"><label>Your primary moat source</label>
+            <select id="arch-moat"><option value="trust">Trust Moat</option><option value="liability">Liability Moat</option><option value="hardware">Hardware Integration Moat</option><option value="combined">Combined — more than one source</option></select>
+          </div>
+          <div class="f"><label>Current moat investment ratio (%)</label><input type="number" id="arch-ratio" min="0" max="100" placeholder="e.g. 15 (% of product investment going to moat vs replicable features)"></div>
+          <div class="f"><label>Closest competitive threat right now</label><input type="text" id="arch-threat" placeholder="e.g. Two well-funded competitors plus the risk of platform provider building native solution"></div>
+          <div class="f"><label>Estimated time before credible clone exists</label>
+            <select id="arch-timeline"><option value="now">Now — clones already exist</option><option value="6m" selected>6-12 months</option><option value="12m">12-24 months</option><option value="2y">2+ years</option></select>
+          </div>
+          <div class="f full"><label>What you are willing to change in the next 12 months to deepen the moat</label><textarea id="arch-willing" placeholder="e.g. We are willing to restructure our commercial model around outcome guarantees — to accept liability for results in a way competitors will not. We are not willing to slow product development significantly. We need a moat architecture that builds around accountability without requiring us to stop shipping."></textarea></div>
+        </div>
+        <div class="btn-grp"><button class="btn btn-acc" onclick="buildArchitecture()">Build moat architecture</button></div>
+      </div>
+      <div class="load" id="arch-load"><div class="spin"></div>BUILDING TEMPORAL MOAT ARCHITECTURE...</div>
+      <div id="arch-out" style="display:none">
+        <div class="card">
+          <div class="card-ttl">Moat investment architecture — ready to implement</div>
+          <div class="out" id="arch-txt"></div>
+          <div class="out-acts"><button class="btn btn-out btn-sm" onclick="cp('arch-txt')">Copy architecture</button><button class="btn btn-out btn-sm" onclick="pr('arch-txt')">Print</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPORAL MOAT BRIEF -->
+    <div id="v-brief" class="view">
+      <div class="pg-ey">AEEA TMA — Temporal Moat Brief</div>
+      <h1 class="pg-h1">Temporal moat brief</h1>
+      <p class="pg-sub">Generate the investor and board communication that positions your Temporal Moat as the primary value driver — replacing the feature comparison narrative with the irreplaceability narrative that sophisticated investors in 2026 are actually looking for.</p>
+      <div class="card card-acc">
+        <div class="card-ttl">Brief inputs</div>
+        <div class="fg">
+          <div class="f"><label>Brief audience</label>
+            <select id="br-aud"><option>Existing investors — update</option><option selected>New investors — Series A/B pitch</option><option>Board</option><option>Co-founder / internal leadership</option></select>
+          </div>
+          <div class="f"><label>Funding round or decision this brief supports</label><input type="text" id="br-round" placeholder="e.g. Series A raise — £8m target at £32m pre-money"></div>
+          <div class="f full"><label>The narrative you have been using and why it is not landing as strongly as it should</label><textarea id="br-narrative" placeholder="e.g. We have been leading with product features and growth metrics. Investors respond positively but always ask about defensibility. We do not have a strong answer because we have not thought about our moat structurally. We know customers love us and stay — we just cannot explain why in a way that is compelling to a sophisticated investor asking about 5-year defensibility."></textarea></div>
+        </div>
+        <div class="btn-grp"><button class="btn btn-acc" onclick="genBrief()">Generate temporal moat brief</button></div>
+      </div>
+      <div class="load" id="br-load"><div class="spin"></div>GENERATING TEMPORAL MOAT BRIEF...</div>
+      <div id="br-out" style="display:none">
+        <div class="card">
+          <div class="card-ttl">Temporal moat brief — investor ready</div>
+          <div class="out" id="br-txt"></div>
+          <div class="out-acts"><button class="btn btn-out btn-sm" onclick="cp('br-txt')">Copy brief</button><button class="btn btn-out btn-sm" onclick="pr('br-txt')">Print</button></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+<footer>AEEA TEMPORAL MOAT ARCHITECTURE &nbsp;·&nbsp; AI-ENABLED ECONOMIC AUGMENTATION &nbsp;·&nbsp; MOHAMMAD BUKKAR — ECONOMIC SYSTEMS ARCHITECT &nbsp;·&nbsp; <a href="https://www.linkedin.com/in/mohammad-bukkar-a5b3691a/" target="_blank">LINKEDIN</a> &nbsp;·&nbsp; <a href="https://www.bukkar.com" target="_blank">BUKKAR.COM</a></footer>
+
+<script>
+const S={founder:'',co:'',product:'',stage:'',customer:'',acv:'',nrr:'',concern:'',elements:[],primaryMoat:'',moatScore:'',briefs:0};
+let KEY='';
+window.addEventListener('DOMContentLoaded',()=>{const k=sessionStorage.getItem('aeea_tma_key');if(k){KEY=k;document.getElementById('gate').style.display='none';}});
+function toggleEye(){const i=document.getElementById('gkey');i.type=i.type==='password'?'text':'password';}
+async function activate(){
+  const key=document.getElementById('gkey').value.trim(),err=document.getElementById('gerr'),val=document.getElementById('gval'),btn=document.getElementById('gbtn');
+  err.style.display='none';
+  if(!key.startsWith('sk-ant-')){err.textContent='Invalid key — must start with sk-ant-';err.style.display='block';return;}
+  btn.disabled=true;val.style.display='block';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:10,messages:[{role:'user',content:'ok'}]})});
+    if(r.status===401)throw new Error('Invalid API key.');
+    KEY=key;sessionStorage.setItem('aeea_tma_key',key);
+    document.getElementById('gate').style.display='none';toast('Temporal Moat Architecture activated');
+  }catch(e){err.textContent=e.message||'Connection error.';err.style.display='block';}
+  btn.disabled=false;val.style.display='none';
+}
+function changeKey(){if(confirm('Remove API key?')){sessionStorage.removeItem('aeea_tma_key');KEY='';document.getElementById('gkey').value='';document.getElementById('gate').style.display='flex';}}
+function sv(id,el){document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('on'));document.getElementById('v-'+id).classList.add('on');el.classList.add('on');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300);}
+function saveSetup(){
+  S.founder=document.getElementById('founder').value||'Founder';S.co=document.getElementById('co').value||'Company';
+  S.product=document.getElementById('product').value;S.stage=document.getElementById('stage').value;
+  S.customer=document.getElementById('customer').value;S.acv=document.getElementById('acv').value;
+  S.nrr=document.getElementById('nrr').value;S.concern=document.getElementById('concern').value;
+  document.getElementById('ok').style.display='block';updateMetrics();toast('Profile saved');
+}
+function updateMetrics(){
+  document.getElementById('m-el').textContent=S.elements.length;document.getElementById('m-moat').textContent=S.primaryMoat||'—';
+  document.getElementById('m-score').textContent=S.moatScore||'—';document.getElementById('m-br').textContent=S.briefs;
+  document.getElementById('s-el').textContent=S.elements.length;document.getElementById('s-moat').textContent=S.primaryMoat||'—';
+  document.getElementById('s-score').textContent=S.moatScore||'—';document.getElementById('s-br').textContent=S.briefs;
+}
+function addElement(){
+  const n=document.getElementById('el-name').value.trim();if(!n){toast('Describe the business element');return;}
+  S.elements.push({name:n,time:document.getElementById('el-time').value,barrier:document.getElementById('el-barrier').value,revenue:document.getElementById('el-revenue').value,clone:document.getElementById('el-clone').value||'Not specified'});
+  renderVulnerability();updateMetrics();['el-name','el-clone'].forEach(id=>document.getElementById(id).value='');toast('Element added');
+}
+function removeElement(i){S.elements.splice(i,1);renderVulnerability();updateMetrics();}
+function renderVulnerability(){
+  const g=document.getElementById('vuln-grid');
+  if(!S.elements.length){g.innerHTML='<div class="empty">No elements audited.</div>';return;}
+  const tc={weeks:'var(--fire)',months3:'var(--fire)',months12:'#b8820a',years:'var(--moat)',structural:'var(--moat)'};
+  const tl={weeks:'Weeks',months3:'3-6mo',months12:'6-18mo',years:'2yr+',structural:'Structural'};
+  const bc={none:'b-fire',data:'b-acc',integration:'b-moat',trust:'b-moat',regulatory:'b-amber',physical:'b-moat',network:'b-acc'};
+  g.innerHTML='<div class="vuln-grid">'+S.elements.map((el,i)=>{
+    const col=tc[el.time]||'var(--fire)';
+    const pct={weeks:95,months3:70,months12:45,years:20,structural:5}[el.time]||50;
+    return `<div class="vuln-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.35rem">
+        <div class="vuln-name">${el.name.length>45?el.name.substring(0,45)+'...':el.name}</div>
+        <button class="rm" onclick="removeElement(${i})">×</button>
+      </div>
+      <div class="vuln-time" style="color:${col}">${tl[el.time]}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin:.25rem 0">
+        <span class="badge ${bc[el.barrier]||'b-grey'}" style="font-size:9px">${el.barrier}</span>
+        <span class="badge b-grey" style="font-size:9px">${el.revenue}</span>
+      </div>
+      <div class="vuln-bar"><div class="vuln-fill" style="width:${pct}%;background:${col}"></div></div>
+    </div>`;
+  }).join('')+'</div>';
+}
+let selectedMoat='';
+function selectMoat(m){
+  selectedMoat=m;
+  document.querySelectorAll('.moat-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('mc-'+m).classList.add('selected');
+}
+async function callAI(prompt,txtId,loadId,outId){
+  const load=document.getElementById(loadId),out=document.getElementById(outId),txt=document.getElementById(txtId);
+  load.style.display='flex';if(out)out.style.display='none';txt.textContent='';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,messages:[{role:'user',content:prompt}]})});
+    if(r.status===401){txt.textContent='API key rejected. Click "API KEY ✓" to update.';if(out)out.style.display='block';load.style.display='none';return;}
+    const data=await r.json();
+    txt.textContent=data.content?.filter(b=>b.type==='text').map(b=>b.text).join('')||'No response.';
+    if(out)out.style.display='block';
+  }catch(e){txt.textContent='Error. Check connection and try again.';if(out)out.style.display='block';}
+  load.style.display='none';
+}
+async function analyseVulnerability(){
+  if(!S.elements.length){toast('Add at least one element first');return;}
+  const et=S.elements.map(e=>`Element: ${e.name}\nReplication timeline: ${e.time} | Barrier: ${e.barrier} | Revenue: ${e.revenue}\nClone scenario: ${e.clone}`).join('\n\n');
+  const highRisk=S.elements.filter(e=>e.time==='weeks'||e.time==='months3').length;
+  const prompt=`You are the AEEA Temporal Moat Architecture system — built by Mohammad Bukkar, Economic Systems Architect. Analyse replication vulnerability for ${S.co||'this startup'}.
+
+FOUNDER: ${S.founder} | COMPANY: ${S.co} | PRODUCT: ${S.product||'Not specified'}
+STAGE: ${S.stage} | CUSTOMER: ${S.customer||'Not specified'} | NRR: ${S.nrr||'?'}%
+CONCERN: ${S.concern||'Not specified'}
+HIGH REPLICATION RISK ELEMENTS: ${highRisk} of ${S.elements.length}
+
+BUSINESS ELEMENT MAP:
+${et}
+
+Generate the replication vulnerability analysis:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AEEA REPLICATION VULNERABILITY ANALYSIS
+${(S.co||'STARTUP').toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+VULNERABILITY VERDICT (direct: how exposed is this business to Just-in-Time Competition? What is the realistic timeline before a well-resourced competitor with current frontier AI tools builds a credible clone?)
+
+ELEMENT-BY-ELEMENT ASSESSMENT (for each: what specifically makes it replicable or not, what the clone would look like, and whether the barrier identified is genuinely structural or is a temporary first-mover advantage)
+
+THE HEAD START VS MOAT DIAGNOSIS (which elements are providing a genuine structural moat versus providing a head start that will compress — and what the business looks like when the head start is gone)
+
+THE REPLICATION ATTACK MOST LIKELY TO SUCCEED (the specific competitive scenario — which competitor, which approach, which timeline — that represents the highest threat to this business's current position)
+
+WHERE THE REAL MOAT LIVES (based on this element map — where the genuine, compounding, structurally irreplaceable value in this business actually resides, even if it has not been consciously built or invested in)
+
+Sign off: AEEA Replication Vulnerability Analysis — Mohammad Bukkar, Economic Systems Architect`;
+  await callAI(prompt,'vul-txt','vul-load','vul-out');S.briefs++;updateMetrics();
+}
+async function identifyMoat(){
+  const tenure=document.getElementById('mi-tenure').value,nrr=document.getElementById('mi-nrr').value;
+  const guarantee=document.getElementById('mi-guarantee').value,physical=document.getElementById('mi-physical').value;
+  const why=document.getElementById('mi-why').value;
+  const elSummary=S.elements.length?`${S.elements.filter(e=>e.barrier==='trust').length} trust barriers, ${S.elements.filter(e=>e.barrier==='physical'||e.barrier==='integration').length} physical/integration barriers`:'No elements mapped.';
+  const prompt=`You are the AEEA Temporal Moat Architecture system. Identify the primary Temporal Moat for ${S.co||'this startup'}.
+
+FOUNDER: ${S.founder} | COMPANY: ${S.co} | PRODUCT: ${S.product||'Not specified'}
+STAGE: ${S.stage} | CUSTOMER: ${S.customer||'Not specified'} | ACV: ${S.acv||'?'} | NRR: ${S.nrr||nrr||'?'}%
+CONCERN: ${S.concern||'Not specified'}
+ELEMENT BARRIERS: ${elSummary}
+
+MOAT ASSESSMENT DATA:
+Customer avg relationship: ${tenure||'?'} years | NRR: ${nrr||S.nrr||'?'}%
+Outcome guarantees: ${guarantee} | Physical integration: ${physical}
+Why customers actually renew: ${why||'Not specified'}
+
+Identify the Temporal Moat:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AEEA TEMPORAL MOAT IDENTIFICATION
+${(S.co||'STARTUP').toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MOAT VERDICT (which of the three Temporal Moat sources — Trust, Liability, Hardware Integration — is most naturally present and most potentially durable for this business? State it directly with a score out of 10 for each source.)
+
+TRUST MOAT ASSESSMENT (score and evidence: what is the trust account balance in this business — what has been deposited through kept promises, what has been withdrawn, and how deep and transferable is the trust that exists?)
+
+LIABILITY MOAT ASSESSMENT (score and evidence: is this business currently accepting outcome accountability in a way that competitors are not? What is the gap between current commercial terms and what a full Liability Moat would look like?)
+
+HARDWARE INTEGRATION MOAT ASSESSMENT (score and evidence: how physically embedded is this product in customer operations? What would it cost a customer — in time, money, and operational disruption — to switch to a clone?)
+
+THE MOAT PRIORITY (the single moat source that should drive the next 12 months of product and commercial investment — with the specific reasoning for why this source, at this stage, in this market, is the highest-return moat investment)
+
+THE COMPOUNDING MECHANISM (how the primary moat source compounds over time — the specific mechanism through which it becomes more difficult to replicate with each passing month of investment)
+
+Sign off: AEEA Temporal Moat Identification — Mohammad Bukkar, Economic Systems Architect`;
+  await callAI(prompt,'mi-txt','mi-load','mi-out');
+  S.primaryMoat=selectedMoat||'Trust';S.moatScore='Analysed';S.briefs++;updateMetrics();
+}
+async function buildArchitecture(){
+  const moat=document.getElementById('arch-moat').value,ratio=document.getElementById('arch-ratio').value;
+  const threat=document.getElementById('arch-threat').value,timeline=document.getElementById('arch-timeline').value;
+  const willing=document.getElementById('arch-willing').value;
+  const elSummary=S.elements.length?S.elements.map(e=>`${e.name}: ${e.time} replication, ${e.barrier} barrier`).join(' | '):'No elements mapped.';
+  const prompt=`You are the AEEA Temporal Moat Architecture system. Build the Moat Investment Architecture for ${S.co||'this startup'}.
+
+FOUNDER: ${S.founder} | COMPANY: ${S.co} | PRODUCT: ${S.product||'Not specified'}
+STAGE: ${S.stage} | CUSTOMER: ${S.customer||'Not specified'} | NRR: ${S.nrr||'?'}%
+CONCERN: ${S.concern||'Not specified'}
+VULNERABILITY SUMMARY: ${elSummary}
+
+ARCHITECTURE INPUTS:
+Primary moat source: ${moat} | Current moat investment ratio: ${ratio||'?'}%
+Closest threat: ${threat||'Not specified'} | Time before clone: ${timeline}
+Willing to change: ${willing||'Not specified'}
+
+Build the Moat Investment Architecture:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AEEA MOAT INVESTMENT ARCHITECTURE
+${(S.co||'STARTUP').toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+THE MOAT STRATEGY (in one direct paragraph: what this business is building toward on the Post-Replication Frontier — the specific, irreplaceable position that exists when the clone arrives)
+
+THE PRODUCT INVESTMENT REORIENTATION (what to build in the next 12 months specifically to deepen the primary moat — and what to stop building because it is contributing to replicability rather than irreplaceability)
+
+THE COMMERCIAL MODEL CHANGES (what to change in how this business sells, prices, and contracts — specifically to formalise and monetise the moat source. For Trust: how to price reliability. For Liability: how to structure outcome guarantees. For Hardware: how to engineer deeper physical integration.)
+
+THE JUST-IN-TIME COMPETITION MONITOR (the specific early warning signals to track — in competitor hiring, product announcements, pricing, and customer conversations — that indicate a replication attack is beginning, with the response playbook for each signal)
+
+THE 90-DAY MOAT INVESTMENT PLAN (the specific actions — with named owners and named outputs — that begin compounding the primary moat in the next 90 days, before the clone timeline expires)
+
+THE MOAT INVESTMENT RATIO TARGET (what percentage of product and commercial investment should be directed at moat-deepening versus replicable features — and the specific reallocation required to reach that target)
+
+Sign off: AEEA Moat Investment Architecture — Mohammad Bukkar, Economic Systems Architect`;
+  await callAI(prompt,'arch-txt','arch-load','arch-out');S.briefs++;updateMetrics();
+}
+async function genBrief(){
+  const aud=document.getElementById('br-aud').value,round=document.getElementById('br-round').value;
+  const narrative=document.getElementById('br-narrative').value;
+  const elSummary=S.elements.length?`${S.elements.filter(e=>e.time==='structural'||e.time==='years').length} structural/long-term barriers of ${S.elements.length} total elements`:'No elements mapped.';
+  const prompt=`You are the AEEA Temporal Moat Architecture system. Generate the Temporal Moat Brief for ${S.co||'this startup'}.
+
+FOUNDER: ${S.founder} | COMPANY: ${S.co} | PRODUCT: ${S.product||'Not specified'}
+STAGE: ${S.stage} | CUSTOMER: ${S.customer||'Not specified'} | ACV: ${S.acv||'?'} | NRR: ${S.nrr||'?'}%
+PRIMARY MOAT: ${S.primaryMoat||'Not yet identified'}
+BRIEF AUDIENCE: ${aud} | ROUND: ${round||'Not specified'}
+CURRENT NARRATIVE PROBLEM: ${narrative||S.concern||'Not specified'}
+VULNERABILITY SUMMARY: ${elSummary}
+
+Generate the Temporal Moat Brief:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AEEA TEMPORAL MOAT BRIEF
+${(S.co||'STARTUP').toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+THE MOAT STATEMENT (the single sentence that answers the investor's defensibility question — not "our technology is proprietary" but the specific, honest, structural reason this business will still exist and still be valuable when the clone arrives)
+
+THE JUST-IN-TIME COMPETITION REALITY (acknowledge it directly — sophisticated investors in 2026 know that software products are replicable. Name the replication timeline honestly. Then explain why the moat makes the replication irrelevant to customer retention.)
+
+THE THREE TEMPORAL MOAT SOURCES — THIS BUSINESS'S POSITION (for each source: what this business has built, what evidence exists for it, and what it would cost a customer to abandon it for a clone — even a technically superior clone)
+
+THE COMPOUNDING EVIDENCE (the specific data — NRR, customer tenure, expansion revenue, reference willingness — that demonstrates the moat is already compounding rather than being claimed as future potential)
+
+THE MOAT INVESTMENT NARRATIVE (what the business is doing in the next 12 months to deepen the moat — framed as a capital allocation story for the round being raised, not as a generic product roadmap)
+
+WHY THIS MOAT WINS ON THE POST-REPLICATION FRONTIER (the specific argument for why, when every competitor has access to equivalent AI capability, this business's moat source makes it the durable winner in its specific market)
+
+Sign off: AEEA Temporal Moat Brief — Mohammad Bukkar, Economic Systems Architect`;
+  await callAI(prompt,'br-txt','br-load','br-out');S.briefs++;updateMetrics();
+}
+function cp(id){const el=document.getElementById(id);if(!el)return;navigator.clipboard.writeText(el.textContent||el.innerText).then(()=>toast('Copied')).catch(()=>toast('Select text and copy manually'));}
+function pr(id){const c=document.getElementById(id)?.textContent||'';const w=window.open('','_blank');w.document.write(`<!DOCTYPE html><html><head><title>AEEA Temporal Moat Architecture</title><style>body{font-family:monospace;font-size:13px;line-height:1.8;padding:2rem;max-width:800px;margin:0 auto}@media print{body{padding:0}}</style></head><body><pre>${c}</pre><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();}
+</script>
+</body>
+</html>
